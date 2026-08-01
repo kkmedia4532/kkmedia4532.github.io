@@ -729,19 +729,22 @@ async function fbSignIn(){
   try{
     try{if(fbRecaptcha){fbRecaptcha.clear();}}catch(x){}
     fbRecaptcha=null;
-    var el=document.getElementById('recaptcha-container');
-    if(el){el.innerHTML='';}else{el=document.createElement('div');el.id='recaptcha-container';document.body.appendChild(el);}
+    var old=document.getElementById('recaptcha-container');
+    if(old&&old.parentNode)old.parentNode.removeChild(old);
+    var el=document.createElement('div');el.id='recaptcha-container';
+    el.style.cssText='position:fixed;bottom:0;left:0;z-index:-1;opacity:0';
+    document.body.appendChild(el);
     fbRecaptcha=new firebase.auth.RecaptchaVerifier('recaptcha-container',{size:'invisible'});
     var conf=await fbAuth.signInWithPhoneNumber(FB_OWNER_PHONE,fbRecaptcha);
     var code=prompt('Enter OTP for '+FB_OWNER_PHONE+' (test code: 123456):');
-    if(!code){try{fbRecaptcha.clear();}catch(x){}fbRecaptcha=null;if(el)el.innerHTML='';return false;}
+    if(!code){try{fbRecaptcha.clear();}catch(x){}fbRecaptcha=null;if(el&&el.parentNode)el.parentNode.removeChild(el);return false;}
     await conf.confirm(code);
-    try{if(fbRecaptcha){fbRecaptcha.clear();}}catch(x){}fbRecaptcha=null;if(el)el.innerHTML='';
+    try{if(fbRecaptcha){fbRecaptcha.clear();}}catch(x){}fbRecaptcha=null;if(el&&el.parentNode)el.parentNode.removeChild(el);
     if(typeof checkEditAccess==='function')checkEditAccess();
     alert('Verified ✅  You can now edit live.');return true;
   }catch(e){
     try{if(fbRecaptcha){fbRecaptcha.clear();}}catch(x){}fbRecaptcha=null;
-    try{var el2=document.getElementById('recaptcha-container');if(el2)el2.innerHTML='';}catch(x){}
+    try{var el2=document.getElementById('recaptcha-container');if(el2&&el2.parentNode)el2.parentNode.removeChild(el2);}catch(x){}
     alert('OTP verification failed: '+(e&&e.message||e));return false;
   }
 }
